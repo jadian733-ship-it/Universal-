@@ -133,6 +133,109 @@
   95%, 97% { transform: scaleY(0.08); }
 }
 
+/* ---- CINEMATIC VFX KEYFRAMES ---- */
+@keyframes lidTopOpenGroggy {
+  0%   { transform: translateY(0%); }
+  22%  { transform: translateY(-48%); }
+  36%  { transform: translateY(-6%); }
+  56%  { transform: translateY(-72%); }
+  70%  { transform: translateY(-28%); }
+  100% { transform: translateY(-108%); }
+}
+@keyframes lidBotOpenGroggy {
+  0%   { transform: translateY(0%); }
+  22%  { transform: translateY(48%); }
+  36%  { transform: translateY(6%); }
+  56%  { transform: translateY(72%); }
+  70%  { transform: translateY(28%); }
+  100% { transform: translateY(108%); }
+}
+@keyframes lidBlurOpenGroggy {
+  0%   { opacity: 0.96; }
+  26%  { opacity: 0.7; }
+  40%  { opacity: 0.9; }
+  62%  { opacity: 0.42; }
+  100% { opacity: 0; }
+}
+@keyframes lidTopClose {
+  0%   { transform: translateY(-108%); }
+  38%  { transform: translateY(-26%); }
+  56%  { transform: translateY(-44%); }
+  100% { transform: translateY(0%); }
+}
+@keyframes lidBotClose {
+  0%   { transform: translateY(108%); }
+  38%  { transform: translateY(26%); }
+  56%  { transform: translateY(44%); }
+  100% { transform: translateY(0%); }
+}
+@keyframes lidTopBlink {
+  0%   { transform: translateY(-108%); }
+  42%  { transform: translateY(0%); }
+  58%  { transform: translateY(0%); }
+  100% { transform: translateY(-108%); }
+}
+@keyframes lidBotBlink {
+  0%   { transform: translateY(108%); }
+  42%  { transform: translateY(0%); }
+  58%  { transform: translateY(0%); }
+  100% { transform: translateY(108%); }
+}
+@keyframes crashViolentShake {
+  0%   { transform: scale(1.06) translate3d(0, 0, 0) rotate(0deg); }
+  8%   { transform: scale(1.07) translate3d(-16px, 10px, 0) rotate(-1.3deg); }
+  16%  { transform: scale(1.07) translate3d(15px, -11px, 0) rotate(1.2deg); }
+  26%  { transform: scale(1.06) translate3d(-13px, -8px, 0) rotate(-0.85deg); }
+  36%  { transform: scale(1.06) translate3d(12px, 9px, 0) rotate(0.85deg); }
+  48%  { transform: scale(1.04) translate3d(-8px, 5px, 0) rotate(-0.45deg); }
+  62%  { transform: scale(1.03) translate3d(6px, -4px, 0) rotate(0.3deg); }
+  78%  { transform: scale(1.01) translate3d(-3px, 2px, 0) rotate(-0.12deg); }
+  100% { transform: scale(1) translate3d(0, 0, 0) rotate(0deg); }
+}
+@keyframes crashGlassAppear {
+  0%   { opacity: 0; transform: scale(1.06); }
+  10%  { opacity: 1; transform: scale(1); }
+  75%  { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@keyframes crashStrobeRed {
+  0%, 100% { opacity: 0; }
+  12% { opacity: 0.42; }
+  24% { opacity: 0.06; }
+  38% { opacity: 0.48; }
+  54% { opacity: 0.08; }
+  68% { opacity: 0.3; }
+}
+@keyframes lightningFlash {
+  0%   { opacity: 0; }
+  6%   { opacity: 0.92; }
+  14%  { opacity: 0.14; }
+  20%  { opacity: 0.78; }
+  34%  { opacity: 0.06; }
+  100% { opacity: 0; }
+}
+@keyframes shardFly {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 0; }
+  12%  { opacity: 0.95; }
+  100% { transform: translate3d(var(--shard-x, -180px), var(--shard-y, 90px), 0) rotate(var(--shard-rot, 160deg)) scale(0.45); opacity: 0; }
+}
+@keyframes heartbeatTunnel {
+  0%, 100% { opacity: 0.15; transform: scale(1.04); }
+  18%      { opacity: 0.68; transform: scale(0.96); }
+  34%      { opacity: 0.25; transform: scale(1.02); }
+  48%      { opacity: 0.56; transform: scale(0.97); }
+  76%      { opacity: 0.18; transform: scale(1.04); }
+}
+@keyframes sunraySweep {
+  0%, 100% { opacity: 0.34; transform: translateX(-1.5%) skewX(-18deg); }
+  50%      { opacity: 0.54; transform: translateX(1.5%) skewX(-18deg); }
+}
+@keyframes speedlinePulse {
+  0%   { opacity: 0; transform: scale(1.06); }
+  20%  { opacity: 0.65; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.03); }
+}
+
 .anim-ken-burns { animation: kenBurnsSlow 28s ease-in-out infinite; }
 .anim-pan-right { animation: kenBurnsPanRight 22s ease-in-out infinite alternate; }
 .anim-zoom-in { animation: kenBurnsZoomIn 18s ease-out forwards; }
@@ -142,7 +245,21 @@
 .anim-char-enter { animation: charEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .anim-speaker-in { animation: speakerPlateIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .anim-shake { animation: screenShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.anim-crash-shake { animation: crashViolentShake 0.95s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
 .anim-flash { animation: flashPulse 0.65s ease-out forwards; }
+.anim-lightning { animation: lightningFlash 0.95s ease-out forwards; }
+.anim-crash-glass { animation: crashGlassAppear 2.1s ease-out forwards; }
+.anim-crash-strobe { animation: crashStrobeRed 1.45s ease-in-out forwards; }
+.anim-heartbeat-tunnel { animation: heartbeatTunnel 1.15s ease-in-out infinite; }
+.anim-sunray { animation: sunraySweep 9s ease-in-out infinite; }
+.anim-speedlines { animation: speedlinePulse 0.85s ease-out forwards; }
+.anim-lid-top-open { animation: lidTopOpenGroggy 2.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-lid-bot-open { animation: lidBotOpenGroggy 2.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-lid-blur-open { animation: lidBlurOpenGroggy 2.15s ease-out forwards; }
+.anim-lid-top-close { animation: lidTopClose 1.35s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
+.anim-lid-bot-close { animation: lidBotClose 1.35s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
+.anim-lid-top-blink { animation: lidTopBlink 0.52s ease-in-out forwards; }
+.anim-lid-bot-blink { animation: lidBotBlink 0.52s ease-in-out forwards; }
 .anim-caret { animation: caretFloat 1.15s ease-in-out infinite; }
 .anim-fade-up { animation: fadeInUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .anim-title-reveal { animation: titleReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -156,8 +273,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .anim-ken-burns, .anim-pan-right, .anim-zoom-in, .anim-char-breath,
-  .anim-char-bounce, .anim-char-nervous, .anim-shake, .anim-flash,
-  .anim-caret, .anim-eye-blink, .particle-item {
+  .anim-char-bounce, .anim-char-nervous, .anim-shake, .anim-crash-shake,
+  .anim-flash, .anim-lightning, .anim-crash-strobe, .anim-heartbeat-tunnel,
+  .anim-sunray, .anim-caret, .anim-eye-blink, .particle-item {
     animation: none !important;
   }
 }
@@ -165,9 +283,11 @@
 .reduce-motion .anim-ken-burns, .reduce-motion .anim-pan-right,
 .reduce-motion .anim-zoom-in, .reduce-motion .anim-char-breath,
 .reduce-motion .anim-char-bounce, .reduce-motion .anim-char-nervous,
-.reduce-motion .anim-shake, .reduce-motion .anim-flash,
-.reduce-motion .anim-caret, .reduce-motion .anim-eye-blink,
-.reduce-motion .particle-item {
+.reduce-motion .anim-shake, .reduce-motion .anim-crash-shake,
+.reduce-motion .anim-flash, .reduce-motion .anim-lightning,
+.reduce-motion .anim-crash-strobe, .reduce-motion .anim-heartbeat-tunnel,
+.reduce-motion .anim-sunray, .reduce-motion .anim-caret,
+.reduce-motion .anim-eye-blink, .reduce-motion .particle-item {
   animation: none !important;
 }
 

@@ -143,7 +143,7 @@ export const CHAPTER2_NODES: StoryNode[] = [
     delivery: 'whisper',
     text: 'I’m in. Look at that priority freight addendum—184 kilograms, sealed twelve hours before takeoff. Authorized by Daniel Hayes.',
     sfx: 'clue',
-    fx: 'shake',
+    fx: 'speedlines',
     addClue: 'sealed_crate_log',
     addRecap: 'Discovered the Meridian avionics crate logged under Daniel’s signature and a 25-minute CVR redaction.',
     next: 'c2_010',

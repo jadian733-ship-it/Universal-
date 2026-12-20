@@ -45,8 +45,8 @@ export const CHAPTER5_NODES: StoryNode[] = [
     chapterId: 'chapter5',
     speaker: 'narrator',
     text: 'Inside the rusted console, Sophie locks both halves of the keyfob drive together. Static snaps—and then a razor-clear cockpit recording fills the concrete tower.',
-    sfx: 'thunder',
-    fx: 'flash_white',
+    sfx: 'lightning_crack',
+    fx: 'lightning',
     next: 'c5_005',
   },
   {
@@ -57,7 +57,8 @@ export const CHAPTER5_NODES: StoryNode[] = [
     delivery: 'flashback',
     text: 'Meridian firmware override engaged without pilot clearance! Arthur Hayes signed off on a clean wing before they ever touched this code—do NOT let them pin this on Harbor Hangar! Dump fuel cleanly over the channel and keep these kids alive!',
     music: 'emotional',
-    fx: 'shake',
+    sfx: 'alert_strobe',
+    fx: 'heartbeat_pulse',
     next: 'c5_006',
   },
   {
@@ -109,8 +110,8 @@ export const CHAPTER5_NODES: StoryNode[] = [
     chapterId: 'chapter5',
     speaker: 'narrator',
     text: 'The amber transmitter needle slams into green. Down across the dark bay, harbor lights and patrol radios flicker awake one after another as the truth hits open air.',
-    sfx: 'notification',
-    fx: 'flash_white',
+    sfx: 'warm_swell',
+    fx: 'warm_rays',
     next: 'c5_009',
   },
   {
@@ -153,6 +154,7 @@ export const CHAPTER5_NODES: StoryNode[] = [
     timeLabel: '06:24 AM · After the Signal',
     music: 'romantic',
     ambience: 'outdoor',
+    fx: 'warm_rays',
     particles: 'petals',
     unlockCg: 'cg_shared_horizon',
     characters: [

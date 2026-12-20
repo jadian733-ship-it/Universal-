@@ -32,7 +32,8 @@ export const CHAPTER4_NODES: StoryNode[] = [
     chapterId: 'chapter4',
     speaker: 'narrator',
     text: 'You scan Row 14. Your name sits alone in 14C. Both 14D and Ethan Cole’s confirmed seat are wiped clean—replaced with a blank maintenance hold.',
-    fx: 'shake',
+    sfx: 'heartbeat',
+    fx: 'heartbeat_pulse',
     next: 'c4_003_t',
   },
   {
@@ -61,7 +62,8 @@ export const CHAPTER4_NODES: StoryNode[] = [
     delivery: 'shout',
     text: 'Quit cracking jokes, Ethan! Somebody knows where {player} sleeps now! That envelope didn’t teleport under our doormat!',
     music: 'suspense',
-    fx: 'shake',
+    sfx: 'slam',
+    fx: 'speedlines',
     characters: [
       { id: 'ethan', expression: 'serious', slot: 'left', outfit: 'casual' },
       { id: 'madison', expression: 'angry', slot: 'right', outfit: 'casual', bounce: true },

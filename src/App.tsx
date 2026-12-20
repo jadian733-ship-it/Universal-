@@ -44,7 +44,7 @@ import type {
 const STORAGE_SETTINGS_KEY = 'universal_vn_settings_v1';
 const STORAGE_META_KEY = 'universal_vn_meta_v1';
 const STORAGE_SLOT_PREFIX = 'universal_vn_slot_v1_';
-const TOTAL_SLOTS = 7; // 0 = auto, 1..6 = manual
+const TOTAL_SLOTS = 13; // 0 = auto, 1..6 = Page 1, 7..12 = Page 2
 
 function loadInitialSettings(): GameSettings {
   try {
@@ -149,6 +149,7 @@ export default function App() {
   const [endingResult, setEndingResult] = useState<EndingResult | null>(null);
   const [activeInteraction, setActiveInteraction] = useState<InteractionSequenceId | null>(null);
   const [fxKey, setFxKey] = useState('init');
+  const [historyStack, setHistoryStack] = useState<GameProgress[]>([]);
 
   const lastBlipRef = useRef(0);
   const prevChapterRef = useRef<ChapterId | null>(null);
@@ -393,6 +394,7 @@ export default function App() {
     const nextId = resolveNextNodeId(currentNode, NODE_MAP, progress);
     if (nextId && NODE_MAP[nextId]) {
       audioEngine.playSfx('advance');
+      setHistoryStack((prev) => [...prev.slice(-39), progress]);
       setProgress((prev) => ({
         ...prev,
         currentChapterId: NODE_MAP[nextId].chapterId,
@@ -400,6 +402,20 @@ export default function App() {
       }));
     }
   }, [hideUi, overlay, activeInteraction, isTyping, fullText.length, currentNode, availableChoices.length, progress]);
+
+  const handleRollback = useCallback(() => {
+    audioEngine.unlock();
+    setHistoryStack((prev) => {
+      if (prev.length === 0) return prev;
+      const previous = prev[prev.length - 1];
+      setAutoPlay(false);
+      setSkipMode(false);
+      setActiveInteraction(null);
+      setProgress(previous);
+      audioEngine.playSfx('click');
+      return prev.slice(0, -1);
+    });
+  }, []);
 
   const handleInspectHotspot = useCallback(
     (hotspot: HotspotItem) => {
@@ -462,6 +478,7 @@ export default function App() {
         currentChapterId: nextNode.chapterId,
         currentNodeId: nextNode.id,
       };
+      setHistoryStack((prev) => [...prev.slice(-39), progress]);
       setProgress(updated);
       setAutoPlay(false);
       setSkipMode(false);
@@ -475,6 +492,7 @@ export default function App() {
       audioEngine.playSfx('choice');
       const cleanName = sanitizePlayerName(rawName);
       const nextId = resolveNextNodeId(currentNode, NODE_MAP, progress);
+      setHistoryStack((prev) => [...prev.slice(-39), progress]);
       setProgress((prev) => ({
         ...prev,
         playerName: cleanName,
@@ -493,6 +511,7 @@ export default function App() {
     prevSavedNodeRef.current = null;
     playedInteractionsRef.current = new Set();
     setActiveInteraction(null);
+    setHistoryStack([]);
     setProgress(createInitialProgress('prologue', 'p_001', DEFAULT_PLAYER_NAME, meta));
     setEndingResult(null);
     setOverlay('none');
@@ -527,6 +546,7 @@ export default function App() {
     prevCluesRef.current = new Set(slot.progress.clues);
     prevChapterRef.current = slot.progress.currentChapterId;
     setProgress(slot.progress);
+    setHistoryStack([]);
     setOverlay('none');
     setHideUi(false);
     setScreen('playing');
@@ -553,6 +573,7 @@ export default function App() {
       audioEngine.unlock();
       audioEngine.playSfx('choice');
       prevChapterRef.current = null;
+      setHistoryStack([]);
       setProgress((prev) => ({
         ...createInitialProgress(chapterId, chap.entryNodeId, prev.playerName, meta),
         unlockedCgs: Array.from(new Set([...prev.unlockedCgs, ...meta.unlockedCgs])),
@@ -596,7 +617,7 @@ export default function App() {
         if (overlay !== 'none') {
           if (overlay !== 'ending') setOverlay('none');
         } else if (screen === 'playing') {
-          setOverlay('pause');
+          setOverlay('save');
         }
         return;
       }
@@ -613,6 +634,9 @@ export default function App() {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           advanceStory();
+        } else if (e.key === 'Backspace' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          handleRollback();
         } else if (e.key.toLowerCase() === 'm') {
           setIsMuted((prev) => !prev);
         } else if (e.key.toLowerCase() === 'l') {
@@ -622,14 +646,14 @@ export default function App() {
         } else if (e.key.toLowerCase() === 'h') {
           setHideUi((prev) => !prev);
         } else if (e.key.toLowerCase() === 'p') {
-          setOverlay('pause');
+          setOverlay('save');
         }
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, overlay, startNewGame, advanceStory]);
+  }, [screen, overlay, startNewGame, advanceStory, handleRollback]);
 
   const hasAnySave = saveSlots.some((slot) => slot !== null);
 
@@ -675,53 +699,89 @@ export default function App() {
             />
           )}
 
-          {/* Minimal unobtrusive top-left scene caption */}
-          {!hideUi && stageState.locationLabel && (
-            <div className="fixed top-4 left-4 sm:left-6 z-20 pointer-events-none">
-              <p className="text-xs sm:text-[13px] font-medium text-white/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                {stageState.locationLabel}
-              </p>
-              {stageState.timeLabel && (
-                <p className="text-[11px] text-slate-200/80 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] mt-0.5">
-                  {stageState.timeLabel}
-                </p>
+          {!hideUi && (
+            <>
+              <div
+                className="fixed inset-x-0 top-0 h-16 z-10 pointer-events-none"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(10,8,6,0.52) 0%, rgba(10,8,6,0) 100%)',
+                }}
+                aria-hidden="true"
+              />
+              {stageState.locationLabel && (
+                <div className="fixed top-3.5 left-3.5 sm:left-6 z-20 pointer-events-none max-w-[52vw] sm:max-w-none">
+                  <p className="text-xs sm:text-[13px] font-medium text-white/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] truncate">
+                    {stageState.locationLabel}
+                  </p>
+                  {stageState.timeLabel && (
+                    <p className="text-[11px] text-[#e8dfd0]/85 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] mt-0.5 truncate">
+                      {stageState.timeLabel}
+                    </p>
+                  )}
+                </div>
               )}
-            </div>
+              <div className="fixed top-3.5 right-3.5 sm:right-6 z-20 flex items-center gap-3.5 sm:gap-4 text-[12.5px] sm:text-[14px] font-medium">
+                <button
+                  type="button"
+                  onClick={() => setOverlay('phone')}
+                  className="text-[#f0ece4]/82 hover:text-[#f5b82e] transition-colors cursor-pointer"
+                  style={{ textShadow: '0 1px 5px rgba(0,0,0,0.95)' }}
+                >
+                  Phone
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOverlay('journal')}
+                  className="text-[#f0ece4]/82 hover:text-[#f5b82e] transition-colors cursor-pointer"
+                  style={{ textShadow: '0 1px 5px rgba(0,0,0,0.95)' }}
+                >
+                  Journal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsMuted((p) => !p)}
+                  aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+                  className={`transition-colors cursor-pointer ${
+                    isMuted ? 'text-rose-300/95 hover:text-rose-200' : 'text-[#f0ece4]/82 hover:text-[#f5b82e]'
+                  }`}
+                  style={{ textShadow: '0 1px 5px rgba(0,0,0,0.95)' }}
+                >
+                  {isMuted ? 'Muted' : 'Audio'}
+                </button>
+              </div>
+            </>
           )}
 
-          {/* Chapter transition title banner */}
           {chapterBanner && (
             <div
               className="fixed inset-x-0 top-[20%] z-20 pointer-events-none flex flex-col items-center text-center px-6 anim-chapter-banner"
               aria-live="polite"
             >
-              <div className="px-7 py-4 rounded-xl bg-[#070b18]/78 border border-slate-200/20 shadow-2xl">
-                <p className="text-xs font-medium tracking-[0.22em] text-sky-300 uppercase">
+              <div className="px-8 py-4 bg-[#0f0c09]/88 border-2 border-[#eb9e0b]/75 shadow-2xl">
+                <p className="text-xs font-medium tracking-[0.22em] text-[#f0b438] uppercase">
                   {chapterBanner.label}
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white mt-1">
+                <h2 className="font-thought text-2xl sm:text-3xl font-semibold text-[#faf6ef] mt-1">
                   {chapterBanner.title}
                 </h2>
               </div>
             </div>
           )}
 
-          {/* Quiet feedback toast (clue added / hotspot inspected / saved) */}
           {toastText && (
             <div
-              className="fixed top-4 right-4 sm:right-6 z-40 max-w-xs sm:max-w-sm px-4 py-2 rounded-lg bg-[#0d1426]/92 border border-sky-300/35 text-xs font-medium text-sky-100 shadow-lg anim-fade-up"
+              className="fixed top-12 right-4 sm:right-6 z-40 max-w-xs sm:max-w-sm px-4 py-2 bg-[#120f0b]/94 border border-[#eb9e0b]/65 text-xs font-medium text-[#f5e7c8] shadow-lg anim-fade-up"
               role="status"
             >
               {toastText}
             </div>
           )}
 
-          {/* Restore UI floating button when hidden */}
           {hideUi ? (
             <button
               type="button"
               onClick={() => setHideUi(false)}
-              className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0d1426]/88 border border-slate-200/20 text-xs text-slate-100 hover:bg-slate-800 cursor-pointer"
+              className="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-4 py-2 bg-[#120f0b]/90 border border-[#eb9e0b]/65 text-xs text-[#f2ece2] hover:text-[#f5b82e] cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5" /> Show Dialogue
             </button>
@@ -734,8 +794,7 @@ export default function App() {
               choices={availableChoices}
               autoPlay={autoPlay}
               skipMode={skipMode}
-              isMuted={isMuted}
-              unreadCount={currentNode.phoneThread ? currentNode.phoneThread.length : 1}
+              canRollback={historyStack.length > 0}
               hasHotspots={Boolean(currentNode.hotspots && currentNode.hotspots.length > 0)}
               onAdvance={advanceStory}
               onChoose={handleChoice}
@@ -748,13 +807,9 @@ export default function App() {
                 setSkipMode((p) => !p);
                 setAutoPlay(false);
               }}
-              onToggleMute={() => setIsMuted((p) => !p)}
-              onOpenLog={() => setOverlay('log')}
-              onOpenPhone={() => setOverlay('phone')}
-              onOpenSave={() => setOverlay('save')}
-              onOpenJournal={() => setOverlay('journal')}
+              onRollback={handleRollback}
               onHideUi={() => setHideUi(true)}
-              onOpenMenu={() => setOverlay('pause')}
+              onOpenMenu={() => setOverlay('save')}
             />
           )}
         </>
@@ -770,6 +825,7 @@ export default function App() {
         ending={endingResult}
         onClose={() => setOverlay('none')}
         onSaveSlot={(slotId) => writeSaveSlot(slotId, progress)}
+        onQuickSave={() => writeSaveSlot(1, progress)}
         onLoadSlot={handleLoadSlot}
         onDeleteSlot={handleDeleteSlot}
         onUpdateSettings={setSettings}

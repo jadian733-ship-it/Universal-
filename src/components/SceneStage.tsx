@@ -9,6 +9,7 @@ import type {
   SceneEffect,
 } from '../game/types';
 import { CharacterPortrait } from './CharacterPortrait';
+import { CinematicEffects } from './CinematicEffects';
 
 interface SceneStageProps {
   bgId: BackgroundId;
@@ -25,9 +26,9 @@ interface SceneStageProps {
 }
 
 const SLOT_POSITION: Record<'left' | 'center' | 'right', string> = {
-  left: 'left-[4%] sm:left-[10%] lg:left-[14%]',
+  left: 'left-[-8%] sm:left-[10%] lg:left-[14%]',
   center: 'left-1/2 -translate-x-1/2',
-  right: 'right-[4%] sm:right-[10%] lg:right-[14%]',
+  right: 'right-[-8%] sm:right-[10%] lg:right-[14%]',
 };
 
 export const SceneStage: React.FC<SceneStageProps> = ({
@@ -63,7 +64,14 @@ export const SceneStage: React.FC<SceneStageProps> = ({
     fx === 'pan_right' ? 'anim-pan-right' :
     'anim-ken-burns';
 
-  const stageShakeClass = !reduceMotion && fx === 'shake' ? 'anim-shake' : '';
+  const stageShakeClass =
+    reduceMotion ? '' :
+    fx === 'crash_impact' ? 'anim-crash-shake' :
+    fx === 'shake' ? 'anim-shake' :
+    '';
+
+  const tenseZoom =
+    !reduceMotion && (fx === 'crash_impact' || fx === 'heartbeat_pulse' || fx === 'speedlines');
 
   return (
     <div
@@ -152,13 +160,16 @@ export const SceneStage: React.FC<SceneStageProps> = ({
       )}
 
       {/* Character stage layer */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div
+        className="absolute inset-0 pointer-events-none overflow-hidden transition-transform duration-700 ease-out"
+        style={tenseZoom ? { transform: 'scale(1.05)' } : undefined}
+      >
         {characters.map((char) => {
           const isSpeaking = activeSpeaker === char.id;
           return (
             <div
               key={`${char.id}-${char.slot}`}
-              className={`absolute bottom-[172px] sm:bottom-[148px] lg:bottom-[128px] w-[205px] sm:w-[320px] lg:w-[410px] h-[355px] sm:h-[520px] lg:h-[630px] transition-all duration-300 ${SLOT_POSITION[char.slot]}`}
+              className={`absolute bottom-[198px] sm:bottom-[156px] lg:bottom-[148px] w-[205px] sm:w-[320px] lg:w-[410px] h-[355px] sm:h-[520px] lg:h-[630px] transition-all duration-300 ${SLOT_POSITION[char.slot]}`}
               style={{ zIndex: isSpeaking ? 20 : 12 }}
             >
               <CharacterPortrait
@@ -202,25 +213,8 @@ export const SceneStage: React.FC<SceneStageProps> = ({
         </div>
       )}
 
-      {/* Blackout / Flash / Flashback FX overlays */}
-      {fx === 'blackout' && (
-        <div className="absolute inset-0 pointer-events-none bg-[#03050c]/75 transition-opacity duration-500" />
-      )}
-      {fx === 'flashback' && (
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            boxShadow: 'inset 0 0 180px rgba(8,10,24,0.88)',
-            background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 2px, transparent 4px)',
-          }}
-        />
-      )}
-      {fx === 'flash_white' && !reduceMotion && (
-        <div className="absolute inset-0 pointer-events-none bg-white anim-flash" />
-      )}
-      {fx === 'flash_red' && !reduceMotion && (
-        <div className="absolute inset-0 pointer-events-none bg-rose-600/55 anim-flash" />
-      )}
+      {/* Atmospheric lighting, volumetric rays, eyelid shutters, lightning, crash shatter & FX */}
+      <CinematicEffects fx={fx} bgId={bgId} fxKey={fxKey} reduceMotion={reduceMotion} />
 
       {/* Bottom readability scrim */}
       <div
