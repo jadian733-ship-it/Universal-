@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Lock, Trash2 } from 'lucide-react';
 import { BACKGROUNDS, CG_GALLERY } from '../game/assets';
 import { CHARACTERS, getRelationshipStage, TRACKABLE_CHARACTERS } from '../game/characters';
 import { CHAPTERS, CLUE_CATALOG } from '../game/story';
@@ -495,34 +495,60 @@ export const Overlays: React.FC<OverlayProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 my-auto">
           {CHAPTERS.map((chap) => {
             const bg = BACKGROUNDS[chap.defaultBg];
-            const visited = meta.reachedChapters.includes(chap.id);
+            const unlocked = meta.reachedChapters.includes(chap.id);
+            const isCurrent = inGame && progress.currentChapterId === chap.id;
             return (
               <button
                 key={chap.id}
                 type="button"
-                onClick={() => onJumpChapter(chap.id)}
-                className="group text-left bg-[#120f0c]/88 border border-[#d49419]/35 hover:border-[#f5b82e] transition-colors overflow-hidden cursor-pointer flex flex-col"
+                disabled={!unlocked}
+                onClick={() => unlocked && onJumpChapter(chap.id)}
+                className={`group text-left bg-[#120f0c]/88 border overflow-hidden flex flex-col transition-colors ${
+                  unlocked
+                    ? 'border-[#d49419]/45 hover:border-[#f5b82e] cursor-pointer'
+                    : 'border-white/10 opacity-75 cursor-not-allowed'
+                }`}
               >
-                <div className="aspect-video w-full overflow-hidden relative">
+                <div className="aspect-video w-full overflow-hidden relative bg-[#0b0a09]">
                   <img
                     src={bg.src}
-                    alt={chap.title}
+                    alt={unlocked ? chap.title : `${chap.numberLabel} (Locked)`}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    style={{ filter: bg.filter }}
+                    className={`w-full h-full object-cover transition-transform duration-300 ${
+                      unlocked ? 'group-hover:scale-105' : 'grayscale brightness-[0.35] blur-[2px]'
+                    }`}
+                    style={{ filter: unlocked ? bg.filter : undefined }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#120f0c] via-transparent to-transparent" />
+                  {!unlocked && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-[#c8bfb0]">
+                      <Lock className="w-6 h-6 text-[#d49419]/80" />
+                      <span className="text-[11px] uppercase tracking-[0.18em] font-medium">
+                        Locked
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div className="px-4 py-3 flex-1 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between text-xs text-[#aba295]">
-                      <span style={{ color: chap.accentColor }} className="font-semibold">
+                      <span style={{ color: unlocked ? chap.accentColor : '#8a8275' }} className="font-semibold">
                         {chap.numberLabel}
                       </span>
-                      {visited && <span className="text-[#e6b34c]">Visited</span>}
+                      {isCurrent ? (
+                        <span className="text-[#f5c04e]">Current</span>
+                      ) : unlocked ? (
+                        <span className="text-[#e6b34c]">Unlocked</span>
+                      ) : (
+                        <span className="text-[#787066]">Play to unlock</span>
+                      )}
                     </div>
-                    <h3 className="font-display text-base font-semibold text-white mt-0.5">{chap.title}</h3>
-                    <p className="text-xs text-[#b8b0a3] mt-1">{chap.subtitle}</p>
+                    <h3 className="font-display text-base font-semibold text-white mt-0.5">
+                      {unlocked ? chap.title : 'Play Through Story to Unlock'}
+                    </h3>
+                    <p className="text-xs text-[#b8b0a3] mt-1">
+                      {unlocked ? chap.subtitle : 'Reach this chapter naturally from earlier scenes.'}
+                    </p>
                   </div>
                 </div>
               </button>

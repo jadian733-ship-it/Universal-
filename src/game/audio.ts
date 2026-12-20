@@ -327,6 +327,108 @@ class UniversalAudioEngine {
     }
     if (track === 'silence' || !this.unlocked) return;
 
+    if (track === 'menu') {
+      // Dedicated lush twilight anime piano + warm pad + celesta score (Am9 -> Fmaj7 -> Cmaj9 -> G6)
+      const prog = [
+        { bass: 110.0, arp: [220.0, 261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 261.63], mel: [659.25, 0, 587.33, 523.25, 0, 493.88, 523.25, 0] },
+        { bass: 87.31, arp: [174.61, 220.0, 261.63, 329.63, 392.0, 329.63, 261.63, 220.0], mel: [523.25, 0, 0, 659.25, 587.33, 0, 440.0, 0] },
+        { bass: 130.81, arp: [261.63, 329.63, 392.0, 493.88, 587.33, 493.88, 392.0, 329.63], mel: [783.99, 0, 659.25, 0, 587.33, 523.25, 493.88, 0] },
+        { bass: 98.0, arp: [196.0, 246.94, 293.66, 329.63, 392.0, 329.63, 293.66, 246.94], mel: [587.33, 0, 493.88, 0, 440.0, 0, 392.0, 0] },
+      ];
+      const stepMs = 460;
+      const tickMenu = () => {
+        const ctx = this.ensureContext();
+        if (!ctx || !this.musicGain || this.currentTrack !== 'menu') return;
+        if (ctx.state !== 'running') return;
+        const bar = prog[Math.floor(this.step / 8) % prog.length];
+        const beat = this.step % 8;
+        const now = ctx.currentTime;
+
+        const bus = ctx.createBiquadFilter();
+        bus.type = 'lowpass';
+        bus.frequency.setValueAtTime(1750, now);
+        bus.Q.value = 0.45;
+        bus.connect(this.musicGain);
+
+        // Warm sustained string pad swell on beat 0
+        if (beat === 0) {
+          const padNotes = [bar.bass, bar.arp[1], bar.arp[2], bar.arp[3]];
+          const padDur = (stepMs * 8.4) / 1000;
+          padNotes.forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const env = ctx.createGain();
+            osc.type = i === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(i === 0 ? f : f * 0.999, now);
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(i === 0 ? 0.14 : 0.048, now + 0.65);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + padDur);
+            osc.connect(env);
+            env.connect(bus);
+            osc.start(now);
+            osc.stop(now + padDur + 0.1);
+          });
+        }
+
+        // Rolling felt-piano arpeggio note
+        const arpFreq = bar.arp[beat];
+        const arpDur = 1.45;
+        const pOsc = ctx.createOscillator();
+        const pHarm = ctx.createOscillator();
+        const pEnv = ctx.createGain();
+        const pHarmGain = ctx.createGain();
+        pOsc.type = 'sine';
+        pOsc.frequency.setValueAtTime(arpFreq, now);
+        pHarm.type = 'triangle';
+        pHarm.frequency.setValueAtTime(arpFreq * 2, now);
+        pHarmGain.gain.value = 0.12;
+        const vel = beat === 0 ? 0.14 : beat === 4 ? 0.12 : 0.095;
+        pEnv.gain.setValueAtTime(0.0001, now);
+        pEnv.gain.linearRampToValueAtTime(vel, now + 0.016);
+        pEnv.gain.exponentialRampToValueAtTime(vel * 0.32, now + 0.22);
+        pEnv.gain.exponentialRampToValueAtTime(0.0001, now + arpDur);
+        pOsc.connect(pEnv);
+        pHarm.connect(pHarmGain);
+        pHarmGain.connect(pEnv);
+        pEnv.connect(bus);
+        pOsc.start(now);
+        pHarm.start(now);
+        pOsc.stop(now + arpDur + 0.08);
+        pHarm.stop(now + arpDur + 0.08);
+
+        // Delicate high celesta/bell melody floating over the arpeggio
+        const melFreq = bar.mel[beat];
+        if (melFreq > 0) {
+          const mDur = 1.9;
+          const mOsc = ctx.createOscillator();
+          const mOvertone = ctx.createOscillator();
+          const mEnv = ctx.createGain();
+          const mOverGain = ctx.createGain();
+          mOsc.type = 'sine';
+          mOsc.frequency.setValueAtTime(melFreq, now);
+          mOvertone.type = 'sine';
+          mOvertone.frequency.setValueAtTime(melFreq * 3, now);
+          mOverGain.gain.value = 0.055;
+          mEnv.gain.setValueAtTime(0.0001, now);
+          mEnv.gain.linearRampToValueAtTime(0.115, now + 0.018);
+          mEnv.gain.exponentialRampToValueAtTime(0.032, now + 0.35);
+          mEnv.gain.exponentialRampToValueAtTime(0.0001, now + mDur);
+          mOsc.connect(mEnv);
+          mOvertone.connect(mOverGain);
+          mOverGain.connect(mEnv);
+          mEnv.connect(bus);
+          mOsc.start(now);
+          mOvertone.start(now);
+          mOsc.stop(now + mDur + 0.08);
+          mOvertone.stop(now + mDur + 0.08);
+        }
+
+        this.step++;
+      };
+      tickMenu();
+      this.loopTimer = window.setInterval(tickMenu, stepMs);
+      return;
+    }
+
     const pattern = TRACK_PATTERNS[track];
     if (!pattern) return;
     this.step = 0;

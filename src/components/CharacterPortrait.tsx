@@ -86,7 +86,7 @@ export const CharacterPortrait: React.FC<PortraitProps> = ({
       : 'scale(0.97)';
 
   const animClass =
-    pose === 'shake_nervous' ? 'anim-char-nervous' : bounce ? 'anim-bounce' : '';
+    pose === 'shake_nervous' ? 'anim-char-nervous' : bounce ? 'anim-char-bounce' : '';
 
   return (
     <div
@@ -95,13 +95,18 @@ export const CharacterPortrait: React.FC<PortraitProps> = ({
         opacity: 1,
         transform: poseTransform,
         transformOrigin: 'bottom center',
-        transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease-out',
+        transition: 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease-out',
         filter: moodFilter,
       }}
       role="img"
       aria-label={`${id} character (${expression})`}
     >
-      <div className="relative h-full max-w-full flex items-end justify-center">
+      <div
+        className={`relative h-full max-w-full flex items-end justify-center ${
+          isActive && pose !== 'shake_nervous' ? 'anim-char-breath' : ''
+        }`}
+        style={{ transformOrigin: 'bottom center' }}
+      >
         <img
           src={src}
           alt={`${id}`}

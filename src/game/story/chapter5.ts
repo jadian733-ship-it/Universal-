@@ -32,6 +32,9 @@ export const CHAPTER5_NODES: StoryNode[] = [
     speaker: 'ethan',
     delivery: 'shout',
     text: 'Found it! Duct-taped behind the fuse panel like the world’s nerdiest buried treasure! Sophie—catch!',
+    bg: 'cg_tower_climax',
+    locationLabel: 'Old Coastal Signal Tower · Broadcast Bay',
+    timeLabel: '11:24 PM',
     characters: [
       { id: 'ethan', expression: 'laughing', slot: 'left', outfit: 'coat', bounce: true },
       { id: 'sophie', expression: 'surprised', slot: 'right', outfit: 'coat' },

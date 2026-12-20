@@ -2,12 +2,6 @@ import React, { useCallback, useState } from 'react';
 import { BACKGROUNDS } from '../game/assets';
 import { audioEngine } from '../game/audio';
 import { TitleEdgeArcs } from './CharacterEmblem';
-import oliviaSprite from '../assets/images/sprites/olivia.png';
-import chloeSprite from '../assets/images/sprites/chloe.png';
-import madisonSprite from '../assets/images/sprites/madison.png';
-import sophieSprite from '../assets/images/sprites/sophie.png';
-import ameliaSprite from '../assets/images/sprites/amelia.png';
-import ethanSprite from '../assets/images/sprites/ethan.png';
 
 interface TitleScreenProps {
   hasContinue: boolean;
@@ -37,13 +31,13 @@ const TitleLink: React.FC<{
     onMouseEnter={() => audioEngine.playSfx('ui_hover')}
     className={`group text-left transition-all duration-150 focus-visible:outline-none cursor-pointer ${
       featured
-        ? 'text-[27px] sm:text-[33px] font-semibold tracking-[0.025em] text-[#fff8ea] hover:text-[#ffd26e]'
+        ? 'text-[27px] sm:text-[34px] font-semibold tracking-[0.025em] text-[#fff8ea] hover:text-[#ffd26e]'
         : 'text-[20px] sm:text-[24px] font-medium tracking-[0.02em] text-[#ede7da] hover:text-[#f5c04e]'
     }`}
     style={{
       textShadow: featured
-        ? '0 0 22px rgba(240,168,28,0.48), -1px -1px 0 rgba(0,0,0,0.9), 1px -1px 0 rgba(0,0,0,0.9), -1px 1px 0 rgba(0,0,0,0.9), 1px 2px 8px rgba(0,0,0,0.96)'
-        : '-1px -1px 0 rgba(0,0,0,0.88), 1px -1px 0 rgba(0,0,0,0.88), -1px 1px 0 rgba(0,0,0,0.88), 1px 2px 6px rgba(0,0,0,0.94)',
+        ? '0 0 22px rgba(240,168,28,0.48), -1px -1px 0 rgba(0,0,0,0.92), 1px -1px 0 rgba(0,0,0,0.92), -1px 1px 0 rgba(0,0,0,0.92), 1px 2px 8px rgba(0,0,0,0.96)'
+        : '-1px -1px 0 rgba(0,0,0,0.9), 1px -1px 0 rgba(0,0,0,0.9), -1px 1px 0 rgba(0,0,0,0.9), 1px 2px 6px rgba(0,0,0,0.95)',
     }}
   >
     <span className="inline-flex items-center gap-2.5 group-hover:translate-x-1.5 transition-transform duration-150">
@@ -67,7 +61,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenCredits,
   reduceMotion = false,
 }) => {
-  const bg = BACKGROUNDS.title_rooftop;
+  const bg = BACKGROUNDS.cg_title_ensemble;
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
   const handleMouseMove = useCallback(
@@ -80,164 +74,55 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     [reduceMotion]
   );
 
-  const layerTransform = (factor: number) =>
+  const bgParallaxStyle =
     reduceMotion || (parallax.x === 0 && parallax.y === 0)
       ? undefined
       : {
-          transform: `translate3d(${(parallax.x * factor).toFixed(1)}px, ${(parallax.y * factor * 0.45).toFixed(1)}px, 0)`,
+          transform: `translate3d(${(-parallax.x * 12).toFixed(1)}px, ${(-parallax.y * 6).toFixed(1)}px, 0) scale(1.03)`,
         };
 
   return (
     <div
-      className="relative w-full h-full overflow-hidden bg-[#090807] select-none"
+      className="relative w-full h-full overflow-hidden bg-[#080a14] select-none"
       onMouseMove={handleMouseMove}
     >
-      {/* Distant twilight sky & harbor rooftop with subtle parallax */}
+      {/* Full-frame integrated 16:9 anime ensemble key visual */}
       <div
-        className="absolute inset-[-18px] transition-transform duration-300 ease-out"
-        style={layerTransform(-8)}
+        className="absolute inset-[-14px] transition-transform duration-300 ease-out"
+        style={bgParallaxStyle}
       >
         <img
           src={bg.src}
-          alt="Harbor twilight rooftop overlooking coastal town"
+          alt="UNIVERSAL cast gathered on the harbor twilight rooftop"
           referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover object-center ${reduceMotion ? '' : 'anim-ken-burns'}`}
+          className={`w-full h-full object-cover object-[65%_center] ${reduceMotion ? '' : 'anim-ken-burns'}`}
         />
       </div>
 
-      {/* Volumetric warm golden horizon shafts cutting diagonally behind the cast */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <div
-          className="absolute top-[-14%] right-[8%] w-[52%] h-[90%] rounded-full"
-          style={{
-            background:
-              'radial-gradient(ellipse at 52% 42%, rgba(255,196,112,0.34) 0%, rgba(235,132,74,0.14) 45%, transparent 74%)',
-          }}
-        />
-        <div
-          className={`absolute -inset-y-20 right-[2%] w-[68%] ${reduceMotion ? 'opacity-45' : 'anim-sunray'}`}
-          style={{ transform: 'skewX(-18deg)' }}
-        >
-          <div
-            className="absolute inset-y-0 left-[12%] w-[22%]"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,222,148,0.22) 50%, transparent 100%)',
-              maskImage: 'linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 68%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 68%, transparent 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-y-0 left-[46%] w-[18%]"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,208,128,0.18) 50%, transparent 100%)',
-              maskImage: 'linear-gradient(180deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 65%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(180deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 65%, transparent 100%)',
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Ensemble main cast fanned cleanly so every face reads at a glance without covering the left menu */}
+      {/* Moody left-third twilight menu scrim + subtle base grounding fade */}
       <div
-        className="absolute inset-0 pointer-events-none overflow-hidden z-[4]"
-        aria-hidden="true"
-      >
-        {/* Back depth trio: Amelia (far-left outer), Sophie (mid-left), Ethan (far-right) */}
-        <div
-          className="absolute inset-0 transition-transform duration-300 ease-out"
-          style={layerTransform(4)}
-        >
-          <img
-            src={ameliaSprite}
-            alt=""
-            className="hidden lg:block absolute bottom-[-2%] left-[29%] -translate-x-1/2 h-[64%] w-auto object-contain object-bottom"
-          />
-          <img
-            src={sophieSprite}
-            alt=""
-            className="hidden md:block absolute bottom-[4%] left-[41%] -translate-x-1/2 h-[74%] w-auto object-contain object-bottom"
-          />
-          <img
-            src={ethanSprite}
-            alt=""
-            className="hidden sm:block absolute bottom-[0%] left-[91%] -translate-x-1/2 h-[74%] lg:h-[76%] w-auto object-contain object-bottom"
-          />
-        </div>
-
-        {/* Warm twilight atmospheric haze separating back trio from hero cast */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(28,18,16,0.22) 0%, rgba(44,24,16,0.24) 55%, rgba(12,9,8,0.42) 100%)',
-          }}
-        />
-
-        {/* Mid-ground flankers: Chloe & Madison clearly visible on either side of Olivia */}
-        <div
-          className="absolute inset-0 transition-transform duration-300 ease-out"
-          style={layerTransform(10)}
-        >
-          <img
-            src={chloeSprite}
-            alt=""
-            className="hidden sm:block absolute bottom-[-4%] left-[53%] -translate-x-1/2 h-[78%] lg:h-[81%] w-auto object-contain object-bottom"
-          />
-          <img
-            src={madisonSprite}
-            alt=""
-            className="hidden sm:block absolute bottom-[-3%] left-[79%] -translate-x-1/2 h-[79%] lg:h-[82%] w-auto object-contain object-bottom"
-          />
-        </div>
-
-        {/* Subtle golden rim haze behind foreground lead Olivia */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse at 66% 42%, rgba(255,204,132,0.14) 0%, rgba(14,10,9,0.14) 48%, transparent 74%)',
-          }}
-        />
-
-        {/* Foreground hero focus: Olivia Hayes */}
-        <div
-          className="absolute inset-0 transition-transform duration-300 ease-out"
-          style={layerTransform(16)}
-        >
-          <img
-            src={oliviaSprite}
-            alt=""
-            className="absolute bottom-[-5%] left-[68%] sm:left-[66%] -translate-x-1/2 h-[82%] sm:h-[86%] lg:h-[89%] w-auto object-contain object-bottom"
-          />
-        </div>
-      </div>
-
-      {/* Cinematic left menu scrim + lower base grounding gradient over sprites */}
-      <div
-        className="absolute inset-0 pointer-events-none z-[6]"
+        className="absolute inset-0 pointer-events-none z-[4]"
         style={{
           background:
-            'linear-gradient(95deg, rgba(10,8,7,0.92) 0%, rgba(12,9,8,0.74) 26%, rgba(12,9,8,0.22) 48%, rgba(12,9,8,0.04) 100%), linear-gradient(180deg, rgba(10,8,6,0.26) 0%, transparent 32%, transparent 66%, rgba(8,7,6,0.88) 100%)',
+            'linear-gradient(95deg, rgba(8,10,18,0.86) 0%, rgba(10,12,22,0.56) 24%, rgba(10,12,22,0.12) 46%, rgba(10,12,22,0.02) 100%), linear-gradient(180deg, rgba(8,10,18,0.22) 0%, transparent 28%, transparent 66%, rgba(7,8,14,0.86) 100%)',
         }}
       />
 
       <TitleEdgeArcs />
 
-      {/* Warm twilight dust motes & golden embers */}
+      {/* Gentle twilight embers & glowing dust motes */}
       {!reduceMotion && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-[7]">
-          {Array.from({ length: 18 }).map((_, i) => (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-[5]">
+          {Array.from({ length: 16 }).map((_, i) => (
             <span
               key={i}
               className="particle-item absolute bottom-[-10px] rounded-full bg-[#ffd985]/55"
               style={{
-                left: `${(i * 17) % 100}%`,
+                left: `${(i * 19) % 100}%`,
                 width: `${2 + (i % 3) * 1.4}px`,
                 height: `${2 + (i % 3) * 1.4}px`,
-                animation: `particleDrift ${11 + (i % 5) * 2.4}s ease-in-out ${(i * 0.55) % 8}s infinite`,
-                ['--drift-x' as string]: `${(i % 2 === 0 ? 1 : -1) * 34}px`,
+                animation: `particleDrift ${12 + (i % 5) * 2.4}s ease-in-out ${(i * 0.55) % 8}s infinite`,
+                ['--drift-x' as string]: `${(i % 2 === 0 ? 1 : -1) * 30}px`,
                 ['--drift-y' as string]: '-105vh',
                 ['--drift-rot' as string]: '90deg',
               }}

@@ -471,7 +471,7 @@ export const CHAPTER3_NODES: StoryNode[] = [
     chapterId: 'chapter3',
     speaker: 'narrator',
     text: 'The name snaps through your skull like lightning cracking a windshield.',
-    bg: 'cg_crash',
+    bg: 'cg_prologue_crash',
     locationLabel: 'Recovered Memory · Flight Aether 409',
     timeLabel: '11:42 PM',
     music: 'suspense',

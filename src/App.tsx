@@ -214,6 +214,21 @@ export default function App() {
     audioEngine.playAmbience(stageState.ambience);
   }, [screen, stageState.music, stageState.ambience]);
 
+  // Unlock main menu soundtrack smoothly on first user interaction
+  useEffect(() => {
+    const unlockOnce = () => {
+      audioEngine.unlock();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+  }, []);
+
   // Show toast helper
   const showToast = useCallback((message: string) => {
     setToastText(message);
@@ -297,7 +312,7 @@ export default function App() {
         setChapterBanner({ label: chap.numberLabel, title: chap.title });
         window.setTimeout(() => {
           setChapterBanner((curr) => (curr?.title === chap.title ? null : curr));
-        }, 2800);
+        }, 3200);
       }
     }
 
@@ -568,6 +583,10 @@ export default function App() {
 
   const handleJumpChapter = useCallback(
     (chapterId: ChapterId) => {
+      if (!meta.reachedChapters.includes(chapterId)) {
+        showToast('Reach this chapter through the story first');
+        return;
+      }
       const chap = CHAPTERS.find((c) => c.id === chapterId);
       if (!chap) return;
       audioEngine.unlock();
@@ -577,13 +596,13 @@ export default function App() {
       setProgress((prev) => ({
         ...createInitialProgress(chapterId, chap.entryNodeId, prev.playerName, meta),
         unlockedCgs: Array.from(new Set([...prev.unlockedCgs, ...meta.unlockedCgs])),
-        reachedChapters: Array.from(new Set([...meta.reachedChapters, chapterId])),
+        reachedChapters: Array.from(new Set([...meta.reachedChapters])),
       }));
       setOverlay('none');
       setHideUi(false);
       setScreen('playing');
     },
-    [meta]
+    [meta, showToast]
   );
 
   const handleResetAllData = useCallback(() => {
@@ -753,19 +772,30 @@ export default function App() {
           )}
 
           {chapterBanner && (
-            <div
-              className="fixed inset-x-0 top-[20%] z-20 pointer-events-none flex flex-col items-center text-center px-6 anim-chapter-banner"
+            <button
+              type="button"
+              onClick={() => setChapterBanner(null)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#060504]/82 px-6 anim-chapter-banner cursor-pointer"
               aria-live="polite"
             >
-              <div className="px-8 py-4 bg-[#0f0c09]/88 border-2 border-[#eb9e0b]/75 shadow-2xl">
-                <p className="text-xs font-medium tracking-[0.22em] text-[#f0b438] uppercase">
+              <div className="w-full max-w-2xl flex flex-col items-center text-center py-9 px-8 bg-[#0b0907]/82 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+                <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-[#f0b438]/90 to-transparent mb-5" />
+                <p className="text-xs sm:text-sm font-semibold tracking-[0.28em] text-[#f5c04e] uppercase">
                   {chapterBanner.label}
                 </p>
-                <h2 className="font-thought text-2xl sm:text-3xl font-semibold text-[#faf6ef] mt-1">
+                <h2
+                  className="font-thought text-3xl sm:text-5xl font-semibold text-[#faf6ef] tracking-[0.02em] mt-2"
+                  style={{ textShadow: '0 4px 20px rgba(0,0,0,0.95)' }}
+                >
                   {chapterBanner.title}
                 </h2>
+                <div className="mt-5 flex items-center gap-3 w-full">
+                  <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#f0b438]/80" />
+                  <span className="text-[#f5c04e] text-xs" aria-hidden="true">✦</span>
+                  <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#f0b438]/80" />
+                </div>
               </div>
-            </div>
+            </button>
           )}
 
           {toastText && (

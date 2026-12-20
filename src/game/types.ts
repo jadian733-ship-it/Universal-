@@ -112,7 +112,13 @@ export type BackgroundId =
   | 'flight_archive'
   | 'harbor_tower'
   | 'cg_crash'
-  | 'cg_rooftop_dawn';
+  | 'cg_rooftop_dawn'
+  | 'cg_title_ensemble'
+  | 'cg_prologue_crash'
+  | 'cg_hospital_wake'
+  | 'cg_parlor_night'
+  | 'cg_ethan_rain'
+  | 'cg_tower_climax';
 
 export type MusicTrackId =
   | 'menu'

@@ -159,32 +159,34 @@ export const SceneStage: React.FC<SceneStageProps> = ({
         </div>
       )}
 
-      {/* Character stage layer */}
-      <div
-        className="absolute inset-0 pointer-events-none overflow-hidden transition-transform duration-700 ease-out"
-        style={tenseZoom ? { transform: 'scale(1.05)' } : undefined}
-      >
-        {characters.map((char) => {
-          const isSpeaking = activeSpeaker === char.id;
-          return (
-            <div
-              key={`${char.id}-${char.slot}`}
-              className={`absolute bottom-[198px] sm:bottom-[156px] lg:bottom-[148px] w-[205px] sm:w-[320px] lg:w-[410px] h-[355px] sm:h-[520px] lg:h-[630px] transition-all duration-300 ${SLOT_POSITION[char.slot]}`}
-              style={{ zIndex: isSpeaking ? 20 : 12 }}
-            >
-              <CharacterPortrait
-                id={char.id}
-                expression={char.expression}
-                outfit={char.outfit}
-                pose={char.pose}
-                isActive={activeSpeaker === 'narrator' || activeSpeaker === 'protagonist' || isSpeaking}
-                bounce={char.bounce && !reduceMotion}
-                className="w-full h-full"
-              />
-            </div>
-          );
-        })}
-      </div>
+      {/* Character stage layer — suppressed on full-frame integrated CGs where characters are painted inside the scene */}
+      {!bg.isIntegratedCg && (
+        <div
+          className="absolute inset-0 pointer-events-none overflow-hidden transition-transform duration-700 ease-out"
+          style={tenseZoom ? { transform: 'scale(1.05)' } : undefined}
+        >
+          {characters.map((char) => {
+            const isSpeaking = activeSpeaker === char.id;
+            return (
+              <div
+                key={`${char.id}-${char.slot}`}
+                className={`absolute bottom-[198px] sm:bottom-[156px] lg:bottom-[148px] w-[205px] sm:w-[320px] lg:w-[410px] h-[355px] sm:h-[520px] lg:h-[630px] transition-all duration-300 ${SLOT_POSITION[char.slot]}`}
+                style={{ zIndex: isSpeaking ? 20 : 12 }}
+              >
+                <CharacterPortrait
+                  id={char.id}
+                  expression={char.expression}
+                  outfit={char.outfit}
+                  pose={char.pose}
+                  isActive={activeSpeaker === 'narrator' || activeSpeaker === 'protagonist' || isSpeaking}
+                  bounce={char.bounce && !reduceMotion}
+                  className="w-full h-full"
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Interactive Environment Hotspots */}
       {hotspots && hotspots.length > 0 && onInspectHotspot && (

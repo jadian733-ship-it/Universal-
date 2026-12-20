@@ -11,18 +11,18 @@ export const CHAPTERS: ChapterDefinition[] = [
     id: 'prologue',
     numberLabel: 'Prologue',
     title: 'The Missing Twenty-Five Minutes',
-    subtitle: 'Saint Claire Hospital · Hayes Home',
+    subtitle: 'Flight Aether 409 · Saint Claire Hospital',
     entryNodeId: 'p_001',
-    defaultBg: 'hospital_room',
+    defaultBg: 'cg_prologue_crash',
     accentColor: '#60a5fa',
   },
   {
     id: 'chapter1',
     numberLabel: 'Chapter 1',
-    title: 'Five Keys, One Roof',
+    title: 'The Beginning',
     subtitle: '214 Harbor Terrace · Bayview Academy',
     entryNodeId: 'c1_001',
-    defaultBg: 'olivia_living',
+    defaultBg: 'cg_parlor_night',
     accentColor: '#34d399',
   },
   {
@@ -31,7 +31,7 @@ export const CHAPTERS: ChapterDefinition[] = [
     title: 'The Seat Next to Nowhere',
     subtitle: 'Anchorage Diner · Aviation Archive',
     entryNodeId: 'c2_001',
-    defaultBg: 'harbor_diner',
+    defaultBg: 'cg_ethan_rain',
     accentColor: '#fbbf24',
   },
   {
@@ -40,7 +40,7 @@ export const CHAPTERS: ChapterDefinition[] = [
     title: 'Cracks in the Glass',
     subtitle: 'Rooftop Bonds · Daniel’s Confession',
     entryNodeId: 'c3_001',
-    defaultBg: 'school_rooftop',
+    defaultBg: 'cg_hospital_wake',
     accentColor: '#a78bfa',
   },
   {
@@ -49,7 +49,7 @@ export const CHAPTERS: ChapterDefinition[] = [
     title: 'Revised Manifest',
     subtitle: 'Harbor Terrace Blackout · Second Backup',
     entryNodeId: 'c4_001',
-    defaultBg: 'olivia_living',
+    defaultBg: 'cg_parlor_night',
     accentColor: '#f97316',
   },
   {
@@ -58,7 +58,7 @@ export const CHAPTERS: ChapterDefinition[] = [
     title: 'Universal Signal',
     subtitle: 'Old Coastal Tower · Shared Horizon',
     entryNodeId: 'c5_001',
-    defaultBg: 'harbor_tower',
+    defaultBg: 'cg_tower_climax',
     accentColor: '#fb7185',
   },
 ];

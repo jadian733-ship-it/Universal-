@@ -61,9 +61,13 @@ export const CHAPTER4_NODES: StoryNode[] = [
     speaker: 'madison',
     delivery: 'shout',
     text: 'Quit cracking jokes, Ethan! Somebody knows where {player} sleeps now! That envelope didn’t teleport under our doormat!',
+    bg: 'cg_parlor_night',
+    locationLabel: '214 Harbor Terrace · Parlor',
+    timeLabel: '09:56 PM',
     music: 'suspense',
     sfx: 'slam',
     fx: 'speedlines',
+    particles: 'dust',
     characters: [
       { id: 'ethan', expression: 'serious', slot: 'left', outfit: 'casual' },
       { id: 'madison', expression: 'angry', slot: 'right', outfit: 'casual', bounce: true },
